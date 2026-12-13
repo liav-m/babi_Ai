@@ -1,21 +1,65 @@
+
 import { requireAuth } from "../lib/auth.js";
 
-function improvePrompt(userPrompt) {
-  const clean = userPrompt.trim();
+async function improvePrompt(prompt) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return prompt;
 
-  return [
-    clean + ".",
-    "Create an ultra photorealistic image.",
-    "Highest quality, premium quality, extremely detailed, sharp focus.",
-    "Professional photography, realistic lighting, cinematic lighting, realistic shadows and reflections.",
-    "Lifelike textures, natural colors, high dynamic range, highly realistic materials.",
-    "Accurate anatomy, natural proportions, believable details, polished final result.",
-    "Not cartoon, not anime, not illustration, not painting, not low quality, not blurry.",
-    "Make it look real, visually impressive, and as realistic as possible."
-  ].join(" ");
+  try {
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": key
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: `You are BABI's professional image prompt specialist.
+Translate the user's request into precise English.
+Preserve every requested object, brand, model, color, quantity and position.
+For realistic images, describe authentic materials, natural lighting, accurate proportions, realistic reflections, professional photography and fine details.
+Avoid artificial-looking textures and excessive effects.
+Respect artistic styles when explicitly requested.
+Preserve requested visible text exactly.
+Do not invent unwanted objects.
+Return only the final image prompt.`
+            }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{ text: prompt }]
+          }],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 700
+          }
+        }),
+        signal: AbortSignal.timeout(12000)
+      }
+    );
+
+    if (!response.ok) return prompt;
+
+    const data = await response.json();
+
+    const improved = data.candidates?.[0]
+      ?.content?.parts
+      ?.map(p => p.text || "")
+      .join(" ")
+      .trim();
+
+    return improved?.slice(0, 2500) || prompt;
+
+  } catch {
+    return prompt;
+  }
 }
 
 export default async function handler(req, res) {
+
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Method not allowed"
@@ -27,7 +71,11 @@ export default async function handler(req, res) {
   const prompt = req.body?.prompt;
   const key = process.env.POLLINATIONS_API_KEY;
 
-  if (typeof prompt !== "string" || !prompt.trim() || prompt.trim().length < 3) {
+  if (
+    typeof prompt !== "string" ||
+    !prompt.trim() ||
+    prompt.length > 2000
+  ) {
     return res.status(400).json({
       error: "יש להזין תיאור תמונה תקין"
     });
@@ -35,54 +83,80 @@ export default async function handler(req, res) {
 
   if (!key) {
     return res.status(503).json({
-      error: "מנוע התמונות עדיין לא מחובר"
+      error: "מנוע התמונות אינו מחובר"
     });
   }
 
-  const improved = improvePrompt(prompt);
-
   try {
+
+    const improved = await improvePrompt(prompt);
+
     const params = new URLSearchParams({
-      model: "black-forest-labs/flux.1-dev",
-      width: "1344",
-      height: "1344",
-      enhance: "true",
-      nologo: "true",
-      private: "true"
+      model: "tongyi-mai/z-image-turbo",
+      width: "1024",
+      height: "1024",
+      seed: String(Math.floor(Math.random() * 1000000000)),
+      safe: "true"
     });
 
     const url =
-      `https://image.pollinations.ai/prompt/${encodeURIComponent(improved)}?${params.toString()}`;
+      "https://gen.pollinations.ai/image/" +
+      encodeURIComponent(improved) +
+      "?" + params.toString();
 
     const response = await fetch(url, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${key}`
-      }
+      },
+      signal: AbortSignal.timeout(45000)
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      return res.status(response.status).json({
-        error: "שגיאה ביצירת תמונה",
-        details: text
+
+      if (response.status === 402) {
+        return res.status(402).json({
+          error: "קרדיט התמונות נגמר"
+        });
+      }
+
+      if (response.status === 403) {
+        return res.status(403).json({
+          error: "אין הרשאה או קרדיט מתאים למודל"
+        });
+      }
+
+      if (response.status === 429) {
+        return res.status(429).json({
+          error: "הגעת למגבלת השימוש"
+        });
+      }
+
+      return res.status(502).json({
+        error: "מנוע התמונות אינו זמין כרגע"
       });
     }
 
-    const arrayBuffer = await response.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const type = response.headers.get("content-type");
 
-    res.setHeader(
-      "Content-Type",
-      response.headers.get("content-type") || "image/png"
+    if (!type?.startsWith("image/")) {
+      return res.status(502).json({
+        error: "לא התקבלה תמונה תקינה"
+      });
+    }
+
+    const buffer = Buffer.from(
+      await response.arrayBuffer()
     );
+
+    res.setHeader("Content-Type", type);
     res.setHeader("Cache-Control", "no-store");
 
     return res.status(200).send(buffer);
-  } catch (error) {
+
+  } catch {
     return res.status(500).json({
-      error: "שגיאה פנימית ביצירת תמונה",
-      details: error?.message || "Unknown error"
+      error: "שגיאה ביצירת התמונה"
     });
   }
 }
