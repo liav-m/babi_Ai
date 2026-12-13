@@ -2,229 +2,1081 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>babi AI</title>
+
 <style>
 *{box-sizing:border-box}
+:root{
+color-scheme:dark;
+--bg:#090a12;
+--panel:#151827;
+--line:#ffffff16;
+--muted:#969bb2;
+--blue:#78aaff;
+--purple:#b39aff;
+}
 body{
 margin:0;
-background:#080912;
-color:white;
-font-family:Arial,sans-serif;
+background:radial-gradient(ellipse at 50% 0,#262044,transparent 50%),var(--bg);
+color:#f5f5ff;
+font:15px system-ui,-apple-system,Arial,sans-serif;
+min-height:100dvh;
 }
-header{
-padding:22px;
-border-bottom:1px solid #292940;
-font-size:30px;
-font-weight:bold;
-color:#a58aff;
+button,input,textarea,select{
+font:inherit;
+color:inherit;
 }
-main{
+button{cursor:pointer;border:0}
+button:disabled{opacity:.45}
+[hidden]{display:none!important}
+.logo{
+display:inline-grid;
+place-items:center;
+width:42px;
+height:42px;
+border-radius:15px;
+background:linear-gradient(145deg,#7db8ff,#925bff);
+font-size:29px;
+font-weight:850;
+box-shadow:0 0 30px #9072ff38;
+}
+.brand{
+display:flex;
+align-items:center;
+gap:10px;
+direction:ltr;
+}
+.brand strong{
+font-size:27px;
+letter-spacing:-1.5px;
+}
+.shell{
+display:grid;
+grid-template-columns:250px minmax(0,1fr);
+min-height:100dvh;
+}
+.side{
+background:#0b0c16ed;
+border-left:1px solid var(--line);
+padding:24px 16px;
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+.primary{
+background:linear-gradient(120deg,#527ce8,#8654d7);
+border:1px solid #b4a0ff45;
+border-radius:14px;
+padding:13px;
+font-weight:700;
+}
+.nav{
+background:transparent;
+color:#c9cce0;
+text-align:right;
+padding:13px;
+border-radius:12px;
+width:100%;
+}
+.nav:hover{background:#ffffff0c}
+.label{
+color:#858aa5;
+font-size:12px;
+padding:0 10px;
+}
+#history{
+overflow:auto;
+max-height:40vh;
+}
+#history button{
+overflow:hidden;
+white-space:nowrap;
+text-overflow:ellipsis;
+}
+.sidefoot{
+margin-top:auto;
+border-top:1px solid var(--line);
+padding:15px 8px;
+color:var(--muted);
+font-size:12px;
+}
+.workspace{
+min-width:0;
+display:flex;
+flex-direction:column;
+height:100dvh;
+}
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px 20px;
+border-bottom:1px solid var(--line);
+background:#0b0c16a0;
+backdrop-filter:blur(20px);
+}
+.topgroup{
+display:flex;
+align-items:center;
+gap:10px;
+}
+.icon{
+width:40px;
+height:40px;
+display:inline-grid;
+place-items:center;
+background:#ffffff08;
+border:1px solid var(--line);
+border-radius:12px;
+color:#d2c9ff;
+font-size:20px;
+}
+.status{
+font-size:11px;
+color:#b7bbd0;
+border:1px solid var(--line);
+border-radius:30px;
+padding:7px 12px;
+}
+.dot{
+display:inline-block;
+width:7px;
+height:7px;
+background:#8cd7a9;
+border-radius:50%;
+margin-left:6px;
+}
+.mobile{display:none}
+.scroll{
+flex:1;
+overflow:auto;
+min-height:0;
+}
+.content{
 max-width:850px;
 margin:auto;
-padding:20px;
+padding:26px 24px;
 }
-h1{text-align:center;color:#a58aff}
-p{text-align:center;color:#aaa}
+.hero{
+text-align:center;
+padding:35px 0 26px;
+}
+.orb{
+position:relative;
+width:104px;
+height:104px;
+margin:0 auto 28px;
+border-radius:50%;
+background:radial-gradient(circle at 35% 25%,#f1e7ff,#9b8cff 20%,#3864db 40%,#171b55 65%,#0c0e22 78%);
+box-shadow:0 0 60px #7956ee75,inset -8px -12px 25px #0007;
+animation:float 5s ease-in-out infinite;
+}
+.orb:after{
+content:'';
+position:absolute;
+inset:-12px;
+border:1px solid #a1a4ff66;
+border-radius:50%;
+transform:rotate(-25deg) scaleY(.56);
+}
+@keyframes float{
+50%{transform:translateY(-9px)}
+}
+.kicker{
+font-size:10px;
+color:#9c9acb;
+letter-spacing:3px;
+direction:ltr;
+}
+.hero h1{
+font-size:clamp(32px,5vw,49px);
+letter-spacing:-1.5px;
+margin:12px 0;
+}
+.gradient{
+background:linear-gradient(100deg,#8cc5ff,#c19bff);
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+}
+.hero p{
+color:var(--muted);
+line-height:1.6;
+margin:0;
+}
+.cards{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+}
+.tile{
+background:linear-gradient(145deg,#20243ba8,#11131ed9);
+border:1px solid #b2b7ff20;
+border-radius:20px;
+padding:17px;
+text-align:right;
+min-height:120px;
+transition:transform .2s,border .2s;
+}
+.tile:hover{
+transform:translateY(-3px);
+border-color:#9b8cff66;
+}
+.tile .icon{
+color:#b4b3ff;
+background:#8c83ff13;
+margin-bottom:12px;
+}
+.tile strong{
+display:block;
+font-size:16px;
+}
+.tile small{
+display:block;
+color:var(--muted);
+margin-top:5px;
+line-height:1.5;
+}
 #messages{
-min-height:250px;
+display:flex;
+flex-direction:column;
+gap:22px;
+}
+.msg{
+display:flex;
+gap:10px;
+align-items:flex-start;
+animation:appear .25s ease-out;
+}
+.msg.user{flex-direction:row-reverse}
+.bubble{
 white-space:pre-wrap;
 overflow-wrap:anywhere;
+line-height:1.75;
+max-width:88%;
+padding:12px 15px;
+border-radius:18px;
+background:#151827;
+border:1px solid var(--line);
 }
-.message{
-background:#17192c;
-padding:15px;
-margin:10px 0;
-border-radius:15px;
+.user .bubble{
+background:#252345;
+border-color:#a29cff25;
+}
+.avatar{
+width:31px;
+height:31px;
+border-radius:11px;
+background:linear-gradient(145deg,#6fa9ff,#8057d9);
+display:grid;
+place-items:center;
+font-weight:800;
+flex-shrink:0;
+}
+.user .avatar{background:#30334a}
+.bubble img{
+display:block;
+max-width:100%;
+border-radius:12px;
+}
+.copy{
+background:#ffffff08;
+color:#b8b7d1;
+border-radius:8px;
+padding:7px;
+margin-top:10px;
+font-size:12px;
+}
+.error{color:#ffc4ce}
+.bottom{
+padding:10px 24px max(13px,env(safe-area-inset-bottom));
+background:linear-gradient(transparent,#090a12 18%);
+}
+.composer{
+max-width:850px;
+margin:auto;
+background:#141724eb;
+border:1px solid #a6a8f035;
+border-radius:22px;
+padding:13px;
+box-shadow:0 12px 55px #0005;
+backdrop-filter:blur(18px);
+}
+textarea{
+width:100%;
+resize:none;
+background:transparent;
+border:0;
+outline:0;
+padding:8px;
+min-height:55px;
+max-height:160px;
+font-size:16px;
 line-height:1.6;
 }
-textarea,input,select{
+textarea::placeholder{color:#81869d}
+.composebar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px;
+}
+.tools{
+display:flex;
+align-items:center;
+gap:6px;
+}
+.send{
+width:45px;
+height:45px;
+border-radius:15px;
+background:linear-gradient(145deg,#80b4ff,#9465f3);
+color:#090b17;
+font-size:25px;
+font-weight:800;
+}
+.mode{
+background:#ffffff09;
+border:1px solid var(--line);
+padding:8px 10px;
+border-radius:11px;
+font-size:12px;
+}
+.disclaimer{
+font-size:10px;
+text-align:center;
+color:#777e95;
+margin:9px 0 0;
+}
+.loginpage{
+min-height:100dvh;
+display:grid;
+place-items:center;
+padding:24px;
+}
+.loginbox{
+width:min(100%,400px);
+background:#131625e8;
+border:1px solid #b0acff25;
+border-radius:28px;
+padding:32px;
+box-shadow:0 20px 90px #0006;
+text-align:center;
+}
+.loginbox .brand{justify-content:center}
+.loginbox h1{font-size:26px;margin:30px 0 8px}
+.loginbox p{color:var(--muted)}
+.loginbox input,select{
+background:#0c0e1a;
+border:1px solid #ffffff22;
+border-radius:12px;
+padding:13px;
 width:100%;
-background:#151729;
-color:white;
-border:1px solid #333650;
-padding:15px;
-border-radius:12px;
 font-size:16px;
 }
-button{
-background:linear-gradient(120deg,#4388ff,#954bff);
-color:white;
-border:0;
-padding:13px 18px;
-border-radius:12px;
-font-size:16px;
-margin:5px;
-cursor:pointer;
+.loginbox .primary{
+width:100%;
+margin-top:12px;
 }
-button:disabled{opacity:.5}
-img,video{max-width:100%;border-radius:15px}
-#login{max-width:400px;margin:80px auto;padding:20px}
-#app{display:none}
+.dialog{
+position:fixed;
+inset:0;
+z-index:20;
+background:#0008;
+display:grid;
+place-items:center;
+padding:20px;
+backdrop-filter:blur(8px);
+}
+.dialogbox{
+width:min(100%,430px);
+padding:23px;
+background:#171a2a;
+border:1px solid #ffffff22;
+border-radius:24px;
+}
+.dialogbox p{
+color:var(--muted);
+line-height:1.7;
+}
+.dialogbox button{margin-top:12px}
+.overlay{display:none}
+@keyframes appear{
+from{opacity:0;transform:translateY(5px)}
+to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:760px){
+.shell{grid-template-columns:1fr}
+.mobile{display:inline-grid}
+.side{
+position:fixed;
+z-index:15;
+top:0;
+bottom:0;
+right:0;
+width:265px;
+transform:translateX(110%);
+transition:transform .25s;
+}
+.side.open{transform:none}
+.overlay.open{
+display:block;
+position:fixed;
+inset:0;
+background:#0008;
+z-index:14;
+}
+.top{padding:12px 14px}
+.content{padding:15px 15px 24px}
+.hero{padding:22px 0}
+.orb{width:82px;height:82px}
+.tile{padding:13px;min-height:108px}
+.bottom{padding:8px 12px max(10px,env(safe-area-inset-bottom))}
+.brand strong{font-size:23px}
+.top .logo{width:33px;height:33px;font-size:23px}
+.status{font-size:10px;padding:6px 8px}
+.bubble{max-width:90%}
+}
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
-<body>
-<header>babi AI</header>
 
-<div id="login">
-<h1>ברוכים הבאים ל-babi</h1>
-<input id="password" type="password" placeholder="סיסמת כניסה">
-<button onclick="login()">כניסה</button>
-<p id="loginError"></p>
+<body>
+
+<section id="login" class="loginpage">
+<form id="loginForm" class="loginbox">
+<div class="brand">
+<span class="logo">b</span>
+<strong>babi</strong>
+</div>
+<h1>ברוכים הבאים</h1>
+<p>עולם של אפשרויות, במקום אחד.</p>
+<input id="password" type="password" placeholder="סיסמת גישה" autocomplete="current-password" required>
+<button id="loginButton" class="primary">כניסה ל-babi</button>
+<p id="loginError" class="error"></p>
+</form>
+</section>
+
+<div id="app" class="shell" hidden>
+
+<div id="overlay" class="overlay"></div>
+
+<aside id="side" class="side">
+<div class="brand">
+<span class="logo">b</span>
+<strong>babi</strong>
 </div>
 
-<main id="app">
-<h1>היי, אני babi</h1>
-<p>One AI. Endless Possibilities.</p>
+<button class="primary" id="newChat">＋ שיחה חדשה</button>
 
-<select id="language">
-<option value="he">עברית</option>
-<option value="en">English</option>
-<option value="ar">العربية</option>
-<option value="ru">Русский</option>
-<option value="fr">Français</option>
-<option value="es">Español</option>
-</select>
+<div class="label">מרחב העבודה שלך</div>
 
-<div id="messages"></div>
+<button class="nav" data-mode="chat">◈ שיחה חכמה</button>
+<button class="nav" data-mode="image">▧ סטודיו תמונות</button>
+<button class="nav" id="videoNav">▷ סטודיו וידאו</button>
+<button class="nav" id="settingsSide">⚙ הגדרות</button>
 
-<textarea id="prompt" rows="3" placeholder="שאל אותי כל דבר..."></textarea>
+<div class="label">שיחות אחרונות</div>
+<div id="history"></div>
 
-<button id="send" onclick="chat()">שליחה ↑</button>
-<button onclick="makeImage()">🖼 תמונה</button>
-<button onclick="voice()">🎙 דיבור</button>
-<button onclick="speak()">🔊 הקראה</button>
-<button onclick="clearChat()">שיחה חדשה</button>
+<div class="sidefoot">
+babi Premium V5
+<br>
+One AI. Endless Possibilities.
+</div>
+</aside>
 
-<input type="file" accept=".txt,.csv,.json,.md" onchange="readFile(event)">
+<main class="workspace">
+
+<header class="top">
+
+<div class="topgroup">
+<button id="menu" class="icon mobile" aria-label="תפריט">☰</button>
+<div class="brand">
+<span class="logo">b</span>
+<strong>babi</strong>
+</div>
+</div>
+
+<div class="topgroup">
+<span class="status"><span class="dot"></span>מרחב אישי</span>
+<button id="settings" class="icon" aria-label="הגדרות">⚙</button>
+</div>
+
+</header>
+
+<div class="scroll" id="scroll">
+<div class="content">
+
+<section id="hero">
+
+<div class="hero">
+<div class="orb"></div>
+<div class="kicker">ONE AI. ENDLESS POSSIBILITIES.</div>
+<h1>מה ניצור <span class="gradient">היום?</span></h1>
+<p>המקום שלך לחשוב, ללמוד, ליצור ולגלות.</p>
+</div>
+
+<div class="cards">
+
+<button class="tile" data-mode="chat">
+<span class="icon">✧</span>
+<strong>שיחה חכמה</strong>
+<small>שאלות, רעיונות ופתרונות</small>
+</button>
+
+<button class="tile" data-mode="image">
+<span class="icon">▧</span>
+<strong>יצירת תמונות</strong>
+<small>הפוך רעיון לתמונה</small>
+</button>
+
+<button class="tile" id="videoTile">
+<span class="icon">▷</span>
+<strong>יצירת סרטונים</strong>
+<small>המנוע עדיין לא מחובר</small>
+</button>
+
+<button class="tile" id="voiceTile">
+<span class="icon">♬</span>
+<strong>דבר עם babi</strong>
+<small>הכתבה קולית מהמכשיר</small>
+</button>
+
+</div>
+</section>
+
+<div id="messages" aria-live="polite"></div>
+
+</div>
+</div>
+
+<footer class="bottom">
+
+<div class="composer">
+
+<textarea id="prompt" rows="2" maxlength="12000" placeholder="שאל את babi כל דבר..."></textarea>
+
+<div class="composebar">
+
+<div class="tools">
+<button class="icon" id="attach" aria-label="צירוף קובץ">＋</button>
+<input id="file" type="file" accept=".txt,.md,.csv,.json" hidden>
+<button class="icon" id="voice" aria-label="הכתבה קולית">🎙</button>
+<button class="icon" id="speak" aria-label="הקראה">♬</button>
+<button id="mode" class="mode">צ׳אט</button>
+</div>
+
+<button id="send" class="send" aria-label="שליחה">↑</button>
+
+</div>
+</div>
+
+<p class="disclaimer">babi עשוי לטעות. בדוק מידע חשוב.</p>
+</footer>
 
 </main>
+</div>
+
+<div id="dialog" class="dialog" hidden>
+<section class="dialogbox">
+<h2 id="dialogTitle"></h2>
+<div id="dialogBody"></div>
+<button id="closeDialog" class="primary">סגור</button>
+</section>
+</div>
 
 <script>
+
 const $=id=>document.getElementById(id);
-let lastAnswer="";
-let history=[];
 
-function openApp(){
-$("login").style.display="none";
-$("app").style.display="block";
+let mode="chat";
+let busy=false;
+let last="";
+let current=null;
+let recognition=null;
+let chats=[];
+let lang="he";
+
+try{
+chats=JSON.parse(localStorage.getItem("babi-v5-chats")||"[]");
+if(!Array.isArray(chats))chats=[];
+lang=localStorage.getItem("babi-v5-lang")||"he";
+}catch{}
+
+function save(){
+try{
+localStorage.setItem("babi-v5-chats",JSON.stringify(chats.slice(-30)));
+}catch{}
+renderHistory();
 }
 
-async function login(){
-try{
-const r=await fetch("/api/login",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({password:$("password").value})
+function active(){
+return chats.find(c=>c.id===current);
+}
+
+function closeMenu(){
+$("side").classList.remove("open");
+$("overlay").classList.remove("open");
+}
+
+function setMode(m){
+mode=m;
+$("mode").textContent=m==="image"?"תמונה":"צ׳אט";
+$("prompt").placeholder=m==="image"?"תאר את התמונה שתרצה ליצור...":"שאל את babi כל דבר...";
+closeMenu();
+}
+
+function dialog(title,content){
+$("dialogTitle").textContent=title;
+$("dialogBody").replaceChildren(content);
+$("dialog").hidden=false;
+}
+
+function notice(title,body){
+const p=document.createElement("p");
+p.textContent=body;
+dialog(title,p);
+}
+
+function renderHistory(){
+$("history").replaceChildren();
+
+[...chats].reverse().forEach(c=>{
+const b=document.createElement("button");
+b.className="nav";
+b.textContent=c.title||"שיחה חדשה";
+b.onclick=()=>{
+if(busy)return;
+current=c.id;
+render();
+closeMenu();
+};
+$("history").append(b);
 });
-const d=await r.json();
-if(!r.ok)throw new Error(d.error||"הכניסה נכשלה");
-$("password").value="";
-openApp();
-}catch(e){
-$("loginError").textContent=e.message;
+}
+
+function fresh(){
+if(busy)return;
+current=null;
+last="";
+setMode("chat");
+render();
+closeMenu();
+}
+
+function scrollDown(){
+requestAnimationFrame(()=>{
+$("scroll").scrollTop=$("scroll").scrollHeight;
+});
+}
+
+function message(role,text,error=false){
+
+const row=document.createElement("div");
+row.className="msg "+(role==="user"?"user":"bot");
+
+const avatar=document.createElement("span");
+avatar.className="avatar";
+avatar.textContent=role==="user"?"א":"b";
+
+const bubble=document.createElement("div");
+bubble.className="bubble"+(error?" error":"");
+bubble.textContent=text;
+
+row.append(avatar,bubble);
+$("messages").append(row);
+
+scrollDown();
+
+return bubble;
+}
+
+function render(){
+$("messages").replaceChildren();
+const c=active();
+$("hero").hidden=!!c?.messages.length;
+last="";
+
+for(const m of c?.messages||[]){
+message(m.role,m.content);
+if(m.role==="assistant")last=m.content;
 }
 }
 
-fetch("/api/auth").then(r=>r.json()).then(d=>{
-if(d.authenticated)openApp();
-}).catch(()=>{});
-
-function add(text){
-const el=document.createElement("div");
-el.className="message";
-el.textContent=text;
-$("messages").appendChild(el);
-return el;
+function start(text){
+if(!active()){
+current=Date.now().toString()+Math.random().toString(36).slice(2);
+chats.push({
+id:current,
+title:text.slice(0,36),
+messages:[]
+});
+}
+$("hero").hidden=true;
+return active();
 }
 
-async function chat(){
-const message=$("prompt").value.trim();
-if(!message||$("send").disabled)return;
-$("send").disabled=true;
-add("אתה: "+message);
-$("prompt").value="";
-const waiting=add("babi חושב...");
+async function json(r){
+let d;
 try{
-const r=await fetch("/api/chat",{
+d=await r.json();
+}catch{
+throw Error("השרת החזיר תשובה לא תקינה");
+}
+if(!r.ok)throw Error(d.error||"שגיאת שרת");
+return d;
+}
+
+async function send(){
+
+const text=$("prompt").value.trim();
+
+if(!text||busy)return;
+
+busy=true;
+$("send").disabled=true;
+
+const selected=mode;
+const c=start(text);
+
+message("user",text);
+$("prompt").value="";
+
+const pending=message(
+"assistant",
+selected==="image"?"יוצר תמונה...":"babi חושב..."
+);
+
+try{
+
+if(selected==="chat"){
+
+const d=await json(await fetch("/api/chat",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
-message,
-history,
-language:$("language").value
+message:text,
+history:c.messages.slice(-10),
+language:lang
 })
-});
-const d=await r.json();
-if(!r.ok)throw new Error(d.error||"שגיאת חיבור");
-lastAnswer=d.answer;
-waiting.textContent="babi: "+lastAnswer;
-history.push({role:"user",content:message});
-history.push({role:"assistant",content:lastAnswer});
-}catch(e){
-waiting.textContent="שגיאה: "+e.message;
-}finally{
-$("send").disabled=false;
-}
-}
+}));
 
-async function makeImage(){
-const prompt=$("prompt").value.trim();
-if(!prompt)return;
-const el=add("יוצר תמונה...");
+last=d.answer;
+
+c.messages.push(
+{role:"user",content:text},
+{role:"assistant",content:last}
+);
+
+pending.textContent=last;
+
+const copy=document.createElement("button");
+copy.className="copy";
+copy.textContent="העתקת תשובה";
+
+copy.onclick=async()=>{
 try{
+await navigator.clipboard.writeText(last===d.answer?last:d.answer);
+copy.textContent="הועתק ✓";
+}catch{
+notice("העתקה","ניתן להעתיק את הטקסט ידנית.");
+}
+};
+
+pending.append(document.createElement("br"),copy);
+
+save();
+
+}else{
+
 const r=await fetch("/api/image",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
-body:JSON.stringify({prompt})
+body:JSON.stringify({prompt:text})
 });
-if(!r.ok){
-const d=await r.json();
-throw new Error(d.error||"יצירת התמונה נכשלה");
-}
+
+if(!r.ok)await json(r);
+
 const blob=await r.blob();
+
+if(!blob.type.startsWith("image/")){
+throw Error("לא התקבלה תמונה");
+}
+
 const img=document.createElement("img");
 img.src=URL.createObjectURL(blob);
-el.textContent="";
-el.appendChild(img);
-}catch(e){
-el.textContent=e.message;
+img.alt=text;
+
+pending.replaceChildren(img);
+
+const a=document.createElement("a");
+a.href=img.src;
+a.download="babi-image."+(blob.type.includes("png")?"png":"jpg");
+a.textContent="שמירת תמונה";
+a.style.color="#a5baff";
+
+pending.append(a);
 }
+
+}catch(e){
+
+pending.textContent=e.message;
+pending.classList.add("error");
+$("prompt").value=text;
+
+}finally{
+
+busy=false;
+$("send").disabled=false;
+scrollDown();
+
+}
+}
+
+function openApp(){
+$("login").hidden=true;
+$("app").hidden=false;
+renderHistory();
+render();
+}
+
+$("loginForm").onsubmit=async e=>{
+
+e.preventDefault();
+$("loginButton").disabled=true;
+$("loginError").textContent="";
+
+try{
+
+await json(await fetch("/api/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+password:$("password").value
+})
+}));
+
+$("password").value="";
+openApp();
+
+}catch(e){
+
+$("loginError").textContent=e.message;
+
+}finally{
+
+$("loginButton").disabled=false;
+
+}
+};
+
+fetch("/api/auth",{cache:"no-store"})
+.then(json)
+.then(d=>{
+if(d.authenticated)openApp();
+})
+.catch(()=>{});
+
+function settings(){
+
+const wrap=document.createElement("div");
+
+const p=document.createElement("p");
+p.textContent="שפת התשובות של babi";
+
+const select=document.createElement("select");
+
+const languages=[
+["he","עברית"],
+["en","English"],
+["ar","العربية"],
+["ru","Русский"],
+["fr","Français"],
+["es","Español"],
+["de","Deutsch"],
+["it","Italiano"],
+["pt","Português"],
+["zh","中文"],
+["ja","日本語"]
+];
+
+for(const [v,t] of languages){
+const option=document.createElement("option");
+option.value=v;
+option.textContent=t;
+select.append(option);
+}
+
+select.value=lang;
+
+select.onchange=()=>{
+lang=select.value;
+try{
+localStorage.setItem("babi-v5-lang",lang);
+}catch{}
+};
+
+const del=document.createElement("button");
+del.className="nav";
+del.textContent="מחיקת היסטוריית שיחות";
+
+del.onclick=()=>{
+if(busy)return;
+if(confirm("למחוק את השיחות השמורות?")){
+chats=[];
+save();
+fresh();
+$("dialog").hidden=true;
+}
+};
+
+wrap.append(p,select,del);
+dialog("הגדרות babi",wrap);
+closeMenu();
 }
 
 function voice(){
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
 if(!SR){
-alert("הכתבה קולית אינה נתמכת בדפדפן");
+notice("הכתבה קולית","אפשר להשתמש במיקרופון של מקלדת האייפון.");
 return;
 }
-const rec=new SR();
-rec.lang=$("language").value==="he"?"he-IL":$("language").value;
-rec.onresult=e=>{
-$("prompt").value=e.results[0][0].transcript;
+
+if(recognition){
+recognition.stop();
+return;
+}
+
+try{
+
+recognition=new SR();
+recognition.lang=lang==="he"?"he-IL":lang;
+
+recognition.onresult=e=>{
+$("prompt").value+=e.results[0][0].transcript;
 };
-rec.start();
+
+recognition.onend=()=>{
+recognition=null;
+$("voice").style.color="";
+};
+
+recognition.onerror=()=>{
+recognition=null;
+$("voice").style.color="";
+notice("מיקרופון","לא ניתן להשתמש במיקרופון כרגע.");
+};
+
+recognition.start();
+$("voice").style.color="#b99aff";
+
+}catch{
+recognition=null;
+notice("מיקרופון","לא ניתן להתחיל הכתבה.");
+}
 }
 
-function speak(){
-if(!lastAnswer)return;
-if(!window.speechSynthesis)return;
-const u=new SpeechSynthesisUtterance(lastAnswer);
-u.lang=$("language").value==="he"?"he-IL":$("language").value;
+$("send").onclick=send;
+
+$("prompt").onkeydown=e=>{
+if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
+e.preventDefault();
+send();
+}
+};
+
+$("newChat").onclick=fresh;
+
+$("menu").onclick=()=>{
+$("side").classList.add("open");
+$("overlay").classList.add("open");
+};
+
+$("overlay").onclick=closeMenu;
+
+$("settings").onclick=settings;
+$("settingsSide").onclick=settings;
+
+$("closeDialog").onclick=()=>{
+$("dialog").hidden=true;
+};
+
+document.querySelectorAll("[data-mode]").forEach(b=>{
+b.onclick=()=>{
+setMode(b.dataset.mode);
+$("prompt").focus();
+};
+});
+
+$("mode").onclick=()=>{
+setMode(mode==="chat"?"image":"chat");
+};
+
+$("videoNav").onclick=$("videoTile").onclick=()=>{
+closeMenu();
+notice("סטודיו וידאו","מנוע יצירת סרטוני AI עדיין לא מחובר. לא יבוצע חיוב.");
+};
+
+$("voice").onclick=voice;
+$("voiceTile").onclick=voice;
+
+$("speak").onclick=()=>{
+
+if(!last||!window.speechSynthesis){
+notice("הקראה","אין תשובה להקריא או שהדפדפן אינו תומך בהקראה.");
+return;
+}
+
 speechSynthesis.cancel();
+
+const u=new SpeechSynthesisUtterance(last);
+u.lang=lang==="he"?"he-IL":lang;
+
 speechSynthesis.speak(u);
-}
 
-function clearChat(){
-history=[];
-lastAnswer="";
-$("messages").innerHTML="";
-}
+};
 
-async function readFile(e){
+$("attach").onclick=()=>{
+$("file").click();
+};
+
+$("file").onchange=async e=>{
+
 const f=e.target.files[0];
-if(f)$("prompt").value+=(await f.text()).slice(0,10000);
+if(!f)return;
+
+try{
+
+if(!/\.(txt|md|csv|json)$/i.test(f.name)){
+throw Error("סוג קובץ לא נתמך");
 }
+
+$("prompt").value=(
+$("prompt").value+
+"\n"+f.name+"\n"+
+(await f.text()).slice(0,10000)
+).slice(0,12000);
+
+setMode("chat");
+
+}catch(e){
+
+notice("קובץ",e.message);
+
+}
+
+$("file").value="";
+
+};
+
 </script>
 </body>
 </html>
