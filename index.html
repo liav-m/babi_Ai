@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>babi AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080912;
+color:white;
+font-family:Arial,sans-serif;
+}
+header{
+padding:22px;
+border-bottom:1px solid #292940;
+font-size:30px;
+font-weight:bold;
+color:#a58aff;
+}
+main{
+max-width:850px;
+margin:auto;
+padding:20px;
+}
+h1{text-align:center;color:#a58aff}
+p{text-align:center;color:#aaa}
+#messages{
+min-height:250px;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
+.message{
+background:#17192c;
+padding:15px;
+margin:10px 0;
+border-radius:15px;
+line-height:1.6;
+}
+textarea,input,select{
+width:100%;
+background:#151729;
+color:white;
+border:1px solid #333650;
+padding:15px;
+border-radius:12px;
+font-size:16px;
+}
+button{
+background:linear-gradient(120deg,#4388ff,#954bff);
+color:white;
+border:0;
+padding:13px 18px;
+border-radius:12px;
+font-size:16px;
+margin:5px;
+cursor:pointer;
+}
+button:disabled{opacity:.5}
+img,video{max-width:100%;border-radius:15px}
+#login{max-width:400px;margin:80px auto;padding:20px}
+#app{display:none}
+</style>
+</head>
+<body>
+<header>babi AI</header>
+
+<div id="login">
+<h1>ברוכים הבאים ל-babi</h1>
+<input id="password" type="password" placeholder="סיסמת כניסה">
+<button onclick="login()">כניסה</button>
+<p id="loginError"></p>
+</div>
+
+<main id="app">
+<h1>היי, אני babi</h1>
+<p>One AI. Endless Possibilities.</p>
+
+<select id="language">
+<option value="he">עברית</option>
+<option value="en">English</option>
+<option value="ar">العربية</option>
+<option value="ru">Русский</option>
+<option value="fr">Français</option>
+<option value="es">Español</option>
+</select>
+
+<div id="messages"></div>
+
+<textarea id="prompt" rows="3" placeholder="שאל אותי כל דבר..."></textarea>
+
+<button id="send" onclick="chat()">שליחה ↑</button>
+<button onclick="makeImage()">🖼 תמונה</button>
+<button onclick="voice()">🎙 דיבור</button>
+<button onclick="speak()">🔊 הקראה</button>
+<button onclick="clearChat()">שיחה חדשה</button>
+
+<input type="file" accept=".txt,.csv,.json,.md" onchange="readFile(event)">
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let lastAnswer="";
+let history=[];
+
+function openApp(){
+$("login").style.display="none";
+$("app").style.display="block";
+}
+
+async function login(){
+try{
+const r=await fetch("/api/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({password:$("password").value})
+});
+const d=await r.json();
+if(!r.ok)throw new Error(d.error||"הכניסה נכשלה");
+$("password").value="";
+openApp();
+}catch(e){
+$("loginError").textContent=e.message;
+}
+}
+
+fetch("/api/auth").then(r=>r.json()).then(d=>{
+if(d.authenticated)openApp();
+}).catch(()=>{});
+
+function add(text){
+const el=document.createElement("div");
+el.className="message";
+el.textContent=text;
+$("messages").appendChild(el);
+return el;
+}
+
+async function chat(){
+const message=$("prompt").value.trim();
+if(!message||$("send").disabled)return;
+$("send").disabled=true;
+add("אתה: "+message);
+$("prompt").value="";
+const waiting=add("babi חושב...");
+try{
+const r=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+message,
+history,
+language:$("language").value
+})
+});
+const d=await r.json();
+if(!r.ok)throw new Error(d.error||"שגיאת חיבור");
+lastAnswer=d.answer;
+waiting.textContent="babi: "+lastAnswer;
+history.push({role:"user",content:message});
+history.push({role:"assistant",content:lastAnswer});
+}catch(e){
+waiting.textContent="שגיאה: "+e.message;
+}finally{
+$("send").disabled=false;
+}
+}
+
+async function makeImage(){
+const prompt=$("prompt").value.trim();
+if(!prompt)return;
+const el=add("יוצר תמונה...");
+try{
+const r=await fetch("/api/image",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt})
+});
+if(!r.ok){
+const d=await r.json();
+throw new Error(d.error||"יצירת התמונה נכשלה");
+}
+const blob=await r.blob();
+const img=document.createElement("img");
+img.src=URL.createObjectURL(blob);
+el.textContent="";
+el.appendChild(img);
+}catch(e){
+el.textContent=e.message;
+}
+}
+
+function voice(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){
+alert("הכתבה קולית אינה נתמכת בדפדפן");
+return;
+}
+const rec=new SR();
+rec.lang=$("language").value==="he"?"he-IL":$("language").value;
+rec.onresult=e=>{
+$("prompt").value=e.results[0][0].transcript;
+};
+rec.start();
+}
+
+function speak(){
+if(!lastAnswer)return;
+if(!window.speechSynthesis)return;
+const u=new SpeechSynthesisUtterance(lastAnswer);
+u.lang=$("language").value==="he"?"he-IL":$("language").value;
+speechSynthesis.cancel();
+speechSynthesis.speak(u);
+}
+
+function clearChat(){
+history=[];
+lastAnswer="";
+$("messages").innerHTML="";
+}
+
+async function readFile(e){
+const f=e.target.files[0];
+if(f)$("prompt").value+=(await f.text()).slice(0,10000);
+}
+</script>
+</body>
+</html>
