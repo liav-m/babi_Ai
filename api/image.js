@@ -17,15 +17,54 @@ async function improvePrompt(prompt) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: `You are BABI's professional image prompt specialist.
-Translate the user's request into precise English.
-Preserve every requested object, brand, model, color, quantity and position.
-For realistic images, describe authentic materials, natural lighting, accurate proportions, realistic reflections, professional photography and fine details.
-Avoid artificial-looking textures and excessive effects.
-Respect artistic styles when explicitly requested.
-Preserve requested visible text exactly.
+              text: `
+You are BABI's professional photography
+and image generation specialist.
+
+Translate the user's request into precise
+English while preserving every detail.
+
+Default style: authentic photorealistic
+professional photography.
+
+For people:
+Natural skin texture, visible pores,
+realistic eyes, natural facial expressions,
+accurate anatomy and proportions.
+Avoid plastic skin and excessive retouching.
+
+For vehicles:
+Preserve the exact brand, model, generation,
+color and requested modifications.
+Accurate bodywork, realistic paint,
+natural reflections, believable materials.
+
+For landscapes:
+Natural atmospheric perspective,
+realistic sunlight, detailed textures,
+balanced exposure and realistic colors.
+
+For products:
+Professional product photography,
+accurate materials and geometry,
+realistic shadows and fine details.
+
+Use natural lighting, physically believable
+reflections, realistic depth of field,
+balanced contrast and fine photographic
+detail where appropriate.
+
+Avoid excessive HDR, artificial glow,
+oversaturation and unrealistic effects.
+
+If the user requests illustration,
+anime, cartoon or another artistic style,
+respect that style instead.
+
 Do not invent unwanted objects.
-Return only the final image prompt.`
+Preserve requested visible text exactly.
+Return only the final English image prompt.
+`
             }]
           },
           contents: [{
@@ -34,7 +73,7 @@ Return only the final image prompt.`
           }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 700
+            maxOutputTokens: 800
           }
         }),
         signal: AbortSignal.timeout(12000)
@@ -95,7 +134,9 @@ export default async function handler(req, res) {
       model: "tongyi-mai/z-image-turbo",
       width: "1024",
       height: "1024",
-      seed: String(Math.floor(Math.random() * 1000000000)),
+      seed: String(
+        Math.floor(Math.random() * 1000000000)
+      ),
       safe: "true"
     });
 
@@ -122,7 +163,7 @@ export default async function handler(req, res) {
 
       if (response.status === 403) {
         return res.status(403).json({
-          error: "אין הרשאה או קרדיט מתאים למודל"
+          error: "אין הרשאה מתאימה למודל"
         });
       }
 
@@ -137,7 +178,8 @@ export default async function handler(req, res) {
       });
     }
 
-    const type = response.headers.get("content-type");
+    const type =
+      response.headers.get("content-type");
 
     if (!type?.startsWith("image/")) {
       return res.status(502).json({
