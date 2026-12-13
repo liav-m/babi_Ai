@@ -1,57 +1,21 @@
-
 import { requireAuth } from "../lib/auth.js";
 
-async function improvePrompt(prompt) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return prompt;
+function improvePrompt(userPrompt) {
+  const clean = userPrompt.trim();
 
-  try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": key
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "Translate the user's image description into a precise English image generation prompt. Preserve all requested objects, brands, colors, quantities, positions, backgrounds and styles. Preserve any requested visible text exactly. Do not invent unwanted details. Return only the improved prompt."
-            }]
-          },
-          contents: [{
-            role: "user",
-            parts: [{ text: prompt }]
-          }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 700
-          }
-        }),
-        signal: AbortSignal.timeout(12000)
-      }
-    );
-
-    if (!response.ok) return prompt;
-
-    const data = await response.json();
-
-    const improved = data.candidates?.[0]
-      ?.content?.parts
-      ?.map(p => p.text || "")
-      .join(" ")
-      .trim();
-
-    return improved?.slice(0, 3000) || prompt;
-
-  } catch {
-    return prompt;
-  }
+  return [
+    clean + ".",
+    "Create an ultra photorealistic image.",
+    "Highest quality, premium quality, extremely detailed, sharp focus.",
+    "Professional photography, realistic lighting, cinematic lighting, realistic shadows and reflections.",
+    "Lifelike textures, natural colors, high dynamic range, highly realistic materials.",
+    "Accurate anatomy, natural proportions, believable details, polished final result.",
+    "Not cartoon, not anime, not illustration, not painting, not low quality, not blurry.",
+    "Make it look real, visually impressive, and as realistic as possible."
+  ].join(" ");
 }
 
 export default async function handler(req, res) {
-
   if (req.method !== "POST") {
     return res.status(405).json({
       error: "Method not allowed"
@@ -63,11 +27,7 @@ export default async function handler(req, res) {
   const prompt = req.body?.prompt;
   const key = process.env.POLLINATIONS_API_KEY;
 
-  if (
-    typeof prompt !== "string" ||
-    !prompt.trim() ||
-    prompt.length > 2000
-  ) {
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.trim().length < 3) {
     return res.status(400).json({
       error: "יש להזין תיאור תמונה תקין"
     });
@@ -79,60 +39,50 @@ export default async function handler(req, res) {
     });
   }
 
+  const improved = improvePrompt(prompt);
+
   try {
-    const improved = await improvePrompt(prompt);
+    const params = new URLSearchParams({
+      model: "black-forest-labs/flux.1-dev",
+      width: "1344",
+      height: "1344",
+      enhance: "true",
+      nologo: "true",
+      private: "true"
+    });
 
     const url =
-      "https://gen.pollinations.ai/image/" +
-      encodeURIComponent(improved) +
-      "?model=black-forest-labs/flux.1-schnell" +
-      "&width=768&height=768&safe=true";
+      `https://image.pollinations.ai/prompt/${encodeURIComponent(improved)}?${params.toString()}`;
 
     const response = await fetch(url, {
+      method: "GET",
       headers: {
         Authorization: `Bearer ${key}`
-      },
-      signal: AbortSignal.timeout(45000)
+      }
     });
 
     if (!response.ok) {
-      if (response.status === 402) {
-        return res.status(402).json({
-          error: "קרדיט התמונות נגמר"
-        });
-      }
-
-      if (response.status === 429) {
-        return res.status(429).json({
-          error: "הגעת למגבלת השימוש"
-        });
-      }
-
-      return res.status(502).json({
-        error: "מנוע התמונות אינו זמין כרגע"
+      const text = await response.text();
+      return res.status(response.status).json({
+        error: "שגיאה ביצירת תמונה",
+        details: text
       });
     }
 
-    const type = response.headers.get("content-type");
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
 
-    if (!type?.startsWith("image/")) {
-      return res.status(502).json({
-        error: "לא התקבלה תמונה תקינה"
-      });
-    }
-
-    const image = Buffer.from(
-      await response.arrayBuffer()
+    res.setHeader(
+      "Content-Type",
+      response.headers.get("content-type") || "image/png"
     );
-
-    res.setHeader("Content-Type", type);
     res.setHeader("Cache-Control", "no-store");
 
-    return res.status(200).send(image);
-
-  } catch {
+    return res.status(200).send(buffer);
+  } catch (error) {
     return res.status(500).json({
-      error: "שגיאה ביצירת התמונה"
+      error: "שגיאה פנימית ביצירת תמונה",
+      details: error?.message || "Unknown error"
     });
   }
 }
