@@ -760,5 +760,96 @@ resizeInput();
 </style>
 
 </body>
+
+<style>
+.babi-video {
+  width: 100%;
+  max-width: 650px;
+  border-radius: 18px;
+  background: #080912;
+}
+
+.video-progress {
+  height: 6px;
+  background: #27243c;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.video-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#779cff,#b095ff);
+  border-radius: 20px;
+  transition: width .5s;
+}
+</style>
+
+<script>
+(() => {
+
+  const videoButton =
+    document.getElementById("videoNav");
+
+  if (!videoButton) return;
+
+  videoButton.onclick = () => {
+
+    if (busy) return;
+
+    closeMenu();
+
+    const wrap = document.createElement("div");
+
+    const info = document.createElement("p");
+    info.textContent =
+      "Agnes Video 2.5 Flash · 720p HD";
+
+    const input = document.createElement("textarea");
+
+    input.placeholder =
+      "תאר את הסרטון שתרצה ליצור...";
+
+    input.dir = "auto";
+    input.maxLength = 2000;
+
+    input.style.cssText =
+      "width:100%;min-height:110px;padding:12px;" +
+      "background:#101321;border:1px solid #7866b2;" +
+      "border-radius:14px;resize:vertical";
+
+    const generate =
+      document.createElement("button");
+
+    generate.className = "primary";
+    generate.textContent = "יצירת סרטון";
+
+    const status = document.createElement("p");
+
+    generate.onclick = () => {
+
+      if (!input.value.trim()) {
+        status.textContent =
+          "יש להזין תיאור לסרטון.";
+        return;
+      }
+
+      status.textContent =
+        "מנוע הסרטונים ממתין לאימות זכאות " +
+        "לשימוש חינמי. טרם נשלחה בקשה לשרת.";
+
+    };
+
+    wrap.append(info,input,generate,status);
+
+    dialog("babi Motion Studio",wrap);
+
+  };
+
+})();
+</script>
+
 </html>
+
 
