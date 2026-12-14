@@ -827,19 +827,80 @@ resizeInput();
 
     const status = document.createElement("p");
 
-    generate.onclick = () => {
 
-      if (!input.value.trim()) {
-        status.textContent =
-          "יש להזין תיאור לסרטון.";
-        return;
+generate.onclick = async () => {
+  const prompt = input.value.trim();
+
+  if (!prompt) {
+    status.textContent = "יש להזין תיאור לסרטון";
+    return;
+  }
+
+  generate.disabled = true;
+
+  try {
+    const check = await fetch("/api/video?check=1");
+    const access = await check.json();
+
+    if (access.free !== true) {
+      throw new Error("השימוש החינמי טרם אומת");
+    }
+
+    status.textContent = "babi יוצר את הסרטון שלך...";
+
+    const response = await fetch("/api/video", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({prompt})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.video_id) {
+      throw new Error(data.error || "יצירת הסרטון נכשלה");
+    }
+
+    for (let i = 0; i < 90; i++) {
+      await new Promise(r => setTimeout(r, 4000));
+
+      const result = await fetch(
+        "/api/video?video_id=" +
+        encodeURIComponent(data.video_id)
+      );
+
+      const video = await result.json();
+
+      if (!result.ok || video.status === "failed") {
+        throw new Error("יצירת הסרטון נכשלה");
       }
 
-      status.textContent =
-        "מנוע הסרטונים ממתין לאימות זכאות " +
-        "לשימוש חינמי. טרם נשלחה בקשה לשרת.";
+      if (video.status === "completed" && video.url) {
+        const url = new URL(video.url);
+        if (url.protocol !== "https:") {
+          throw new Error("כתובת סרטון לא תקינה");
+        }
 
-    };
+        const player = document.createElement("video");
+        player.src = url.href;
+        player.controls = true;
+        player.playsInline = true;
+        player.className = "babi-video";
+        wrap.appendChild(player);
+
+        status.textContent = "הסרטון שלך מוכן!";
+        return;
+      }
+    }
+
+    status.textContent = "הסרטון עדיין בעיבוד";
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    generate.disabled = false;
+  }
+};
+
 
     wrap.append(info,input,generate,status);
 
