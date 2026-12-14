@@ -11,7 +11,17 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!requireAuth(req, res)) return;
+  ifif (req.method === "GET" && req.query?.check === "1") {
+  return res.status(200).json({
+    free: false
+  });
+}
+
+if (req.method === "POST") {
+  return res.status(403).json({
+    error: "טרם אומתה זכאות ליצירה בחינם"
+  });
+}
 
   const key = process.env.AGNES_API_KEY;
 
