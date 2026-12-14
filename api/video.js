@@ -11,7 +11,8 @@ export default async function handler(req, res) {
     });
   }
 
-  ifif (req.method === "GET" && req.query?.check === "1") {
+if (!requireAuth(req, res)) return;
+if (req.method === "GET" && req.query?.check === "1") {
   return res.status(200).json({
     free: false
   });
